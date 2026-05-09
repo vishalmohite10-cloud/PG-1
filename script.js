@@ -12,9 +12,34 @@ const quoteText = document.getElementById("quote-text");
 
 // Game Settings
 const gridSize = 20; 
-const tileCountX = canvas.width / gridSize;
-const tileCountY = canvas.height / gridSize;
+let tileCountX, tileCountY;
 
+function resizeCanvas() {
+    if (window.innerWidth <= 950) {
+        // Use actual physical dimensions of the container to completely avoid mobile browser address bar bugs
+        let w = gameWrapper.clientWidth || window.innerWidth;
+        let h = gameWrapper.clientHeight || (window.innerHeight - 90);
+        
+        canvas.width = Math.floor(w / gridSize) * gridSize;
+        canvas.height = Math.floor(h / gridSize) * gridSize; 
+    } else {
+        canvas.width = 640;
+        canvas.height = 440;
+    }
+    
+    tileCountX = canvas.width / gridSize;
+    tileCountY = canvas.height / gridSize;
+    
+    // Safety check if user resizes window while playing
+    if (typeof snake !== 'undefined' && snake.length > 0) {
+        for (let s of snake) {
+            if (s.x >= tileCountX) s.x = Math.max(0, tileCountX - 1);
+            if (s.y >= tileCountY) s.y = Math.max(0, tileCountY - 1);
+        }
+    }
+}
+
+// Event listener moved to bottom of file
 let baseSpeed = 4; 
 let speed = baseSpeed; 
 let gameLoopInterval;
@@ -277,9 +302,20 @@ function draw() {
         ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.fillStyle = "#00ffcc";
-        ctx.font = "900 35px Orbitron";
+        
+        let isMobile = window.innerWidth <= 950;
         ctx.textAlign = "center";
-        ctx.fillText("PRESS START BUTTON", canvas.width / 2, canvas.height / 2);
+        
+        if (isMobile) {
+            let fontSize = Math.max(18, Math.floor(canvas.width / 11));
+            let gap = fontSize * 0.8; // Dynamic padding based on font size
+            ctx.font = `900 ${fontSize}px Orbitron`;
+            ctx.fillText("TAP ANYWHERE", canvas.width / 2, canvas.height / 2 - gap);
+            ctx.fillText("TO START", canvas.width / 2, canvas.height / 2 + gap);
+        } else {
+            ctx.font = `900 35px Orbitron`;
+            ctx.fillText("PRESS START BUTTON", canvas.width / 2, canvas.height / 2);
+        }
         return;
     }
 
@@ -383,7 +419,9 @@ function draw() {
         ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.fillStyle = "#00ffcc";
-        ctx.font = "900 45px Orbitron";
+        
+        let fontSize = window.innerWidth <= 950 ? Math.max(20, Math.floor(canvas.width / 8)) : 45;
+        ctx.font = `900 ${fontSize}px Orbitron`;
         ctx.textAlign = "center";
         ctx.shadowBlur = 20;
         ctx.shadowColor = "#00ffcc";
@@ -393,15 +431,36 @@ function draw() {
         ctx.fillStyle = "rgba(0, 0, 0, 0.85)";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.fillStyle = "#ff007f";
-        ctx.font = "900 35px Orbitron";
+        
+        let isMobile = window.innerWidth <= 950;
+        let titleSize = isMobile ? Math.max(28, Math.floor(canvas.width / 8)) : 40;
+        ctx.font = `900 ${titleSize}px Orbitron`;
         ctx.textAlign = "center";
         ctx.shadowBlur = 20;
         ctx.shadowColor = "#ff007f";
-        ctx.fillText("GAME OVER", canvas.width / 2, canvas.height / 2 - 20);
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = "#fff";
-        ctx.font = "700 20px Rajdhani";
-        ctx.fillText(`SCORE: ${score} | LEVEL: ${level}`, canvas.width / 2, canvas.height / 2 + 20);
+        
+        if (isMobile) {
+            let subSize = Math.max(16, Math.floor(canvas.width / 12));
+            let titleOffset = titleSize * 0.9;
+            let subOffset1 = titleSize * 0.3;
+            let subOffset2 = titleSize * 0.3 + subSize * 1.5;
+            
+            ctx.fillText("GAME OVER", canvas.width / 2, canvas.height / 2 - titleOffset);
+            
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = "#fff";
+            ctx.font = `700 ${subSize}px Rajdhani`;
+            
+            ctx.fillText(`SCORE: ${score}`, canvas.width / 2, canvas.height / 2 + subOffset1);
+            ctx.fillText(`LEVEL: ${level}`, canvas.width / 2, canvas.height / 2 + subOffset2);
+        } else {
+            // Enhanced distance for Laptop view
+            ctx.fillText("GAME OVER", canvas.width / 2, canvas.height / 2 - 35);
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = "#fff";
+            ctx.font = `700 22px Rajdhani`;
+            ctx.fillText(`SCORE: ${score}  |  LEVEL: ${level}`, canvas.width / 2, canvas.height / 2 + 35);
+        }
     }
 }
 
@@ -434,6 +493,9 @@ function gameOver() {
     startBtn.style.background = "linear-gradient(90deg, #ff007f, #7f00ff)";
     startBtn.style.borderColor = "#ff007f";
     startBtn.style.color = "#fff";
+    
+    playerNameInput.disabled = false; // Re-enable profile edit
+    
     draw(); // force draw game over screen
 }
 
@@ -445,6 +507,8 @@ function resetGame() {
     isGameOver = false;
     isGameStarted = true;
     isPaused = false;
+    
+    playerNameInput.disabled = true; // Lock profile edit during game
     
     scoreElement.innerText = score;
     levelElement.innerText = level;
@@ -472,8 +536,11 @@ function resetGame() {
 document.addEventListener("keydown", (e) => {
     if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight", " ", "Spacebar"].indexOf(e.key) > -1) e.preventDefault();
     if(document.activeElement === playerNameInput) return;
-    
-    if (e.key === " " || e.key === "Spacebar" || e.key === "Escape") {
+    handleInput(e.key);
+});
+
+function handleInput(key) {
+    if (key === "Spacebar" || key === " " || key === "Escape") {
         if (isGameStarted && !isGameOver) {
             isPaused = !isPaused;
             if (!isPaused) {
@@ -485,11 +552,7 @@ document.addEventListener("keydown", (e) => {
         }
         return;
     }
-    
-    handleInput(e.key);
-});
 
-function handleInput(key) {
     if (isGameOver || !isGameStarted || isPaused) return; 
     switch (key) {
         case "ArrowUp": case "w": case "W": if (velocityY !== 1) { velocityX = 0; velocityY = -1; } break;
@@ -508,6 +571,98 @@ startBtn.addEventListener('click', () => {
         gameOver(); 
         setTimeout(resetGame, 500); 
     }
+});
+
+// Mobile Tap Anywhere to Start/Pause
+canvas.addEventListener('click', (e) => {
+    if (window.innerWidth > 950) return; // Only apply on mobile fullscreen
+    
+    if (!isGameStarted) {
+        resetGame(); // Start
+    } else if (isGameOver) {
+        resetGame(); // Restart
+    } else {
+        // Pause Toggle
+        isPaused = !isPaused;
+        if (!isPaused) {
+            addNotification("SYSTEM", "Game Resumed", "#00ffcc");
+        } else {
+            addNotification("SYSTEM", "Game Paused", "#ff007f");
+        }
+        draw(); 
+    }
+});
+
+// --- Touch & Swipe Controls for Mobile ---
+let touchStartX = 0;
+let touchStartY = 0;
+
+canvas.addEventListener('touchstart', function(e) {
+    touchStartX = e.changedTouches[0].screenX;
+    touchStartY = e.changedTouches[0].screenY;
+}, {passive: true});
+
+canvas.addEventListener('touchmove', function(e) {
+    e.preventDefault(); // Prevent page scroll when swiping on the board
+}, {passive: false});
+
+canvas.addEventListener('touchend', function(e) {
+    let touchEndX = e.changedTouches[0].screenX;
+    let touchEndY = e.changedTouches[0].screenY;
+    handleSwipe(touchStartX, touchStartY, touchEndX, touchEndY);
+}, {passive: true});
+
+function handleSwipe(startX, startY, endX, endY) {
+    if (isGameOver || !isGameStarted || isPaused) return;
+
+    const diffX = endX - startX;
+    const diffY = endY - startY;
+    
+    if (Math.abs(diffX) < 15 && Math.abs(diffY) < 15) return; // Ignore small taps, highly sensitive swipe
+
+    if (Math.abs(diffX) > Math.abs(diffY)) {
+        // Horizontal swipe
+        if (diffX > 0) handleInput("ArrowRight");
+        else handleInput("ArrowLeft");
+    } else {
+        // Vertical swipe
+        if (diffY > 0) handleInput("ArrowDown");
+        else handleInput("ArrowUp");
+    }
+}
+
+resizeCanvas(); // Initial call
+window.addEventListener('resize', () => {
+    resizeCanvas();
+    draw(); // Force visual update
+});
+
+// --- Mobile Menu Modal Logic ---
+const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+const mobileMenuModal = document.getElementById("mobile-menu-modal");
+const closeMenuBtn = document.getElementById("close-menu-btn");
+const modalWisdom = document.getElementById("modal-wisdom");
+const modalLeaders = document.getElementById("modal-leaders");
+
+mobileMenuBtn.addEventListener("click", (e) => {
+    e.stopPropagation(); // prevent canvas click logic
+    if (isGameStarted && !isGameOver && !isPaused) {
+        isPaused = true;
+        draw();
+    }
+    
+    // Copy content from hidden side panels
+    const quoteBox = document.querySelector(".quote-box");
+    const leaderboardBox = document.querySelector(".leaderboard");
+    modalWisdom.innerHTML = quoteBox.innerHTML;
+    modalLeaders.innerHTML = leaderboardBox.innerHTML;
+    
+    mobileMenuModal.classList.remove("hidden");
+});
+
+closeMenuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    mobileMenuModal.classList.add("hidden");
 });
 
 initLeaderboard();

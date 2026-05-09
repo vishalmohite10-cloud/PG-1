@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Cyber Snake by Vishal</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -34,6 +34,17 @@
             <div class="game-wrapper">
                 <canvas id="gameCanvas" width="640" height="440"></canvas>
             </div>
+            
+            <!-- Mobile Controls -->
+            <div class="mobile-controls">
+                <button class="d-btn up" onclick="handleInput('ArrowUp')">▲</button>
+                <div class="d-row">
+                    <button class="d-btn left" onclick="handleInput('ArrowLeft')">◀</button>
+                    <button class="d-btn pause" onclick="handleInput('Spacebar')">⏸</button>
+                    <button class="d-btn right" onclick="handleInput('ArrowRight')">▶</button>
+                </div>
+                <button class="d-btn down" onclick="handleInput('ArrowDown')">▼</button>
+            </div>
         </div>
 
         <!-- Right Panel: Score & Leaderboard -->
@@ -61,8 +72,21 @@
                 </div>
                 <button id="start-btn" class="action-btn">START GAME</button>
             </div>
+            
+            <!-- Three Dot Menu Button for Mobile -->
+            <button id="mobile-menu-btn" class="gear-btn" title="Menu">⋮</button>
         </div>
     </div>
+
+    <!-- Mobile Menu Modal -->
+    <div id="mobile-menu-modal" class="mobile-modal hidden">
+        <div class="modal-glass">
+            <button id="close-menu-btn" class="modal-close">&times;</button>
+            <div class="modal-section" id="modal-wisdom"></div>
+            <div class="modal-section" id="modal-leaders"></div>
+        </div>
+    </div>
+
     <script src="script.js"></script>
 </body>
 </html>
