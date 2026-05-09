@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Snake by Vishal</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="header-title">
+        <h1>CYBER SNAKE</h1>
+        <p class="dev-credit">Designed & Developed by <span>Vishal Mohite</span></p>
+    </div>
+
+    <div class="app-container">
+        <!-- Left Panel: Quotes & Notifications -->
+        <div class="side-panel left-panel">
+            <div class="panel-box quote-box">
+                <h3>💡 DAILY WISDOM</h3>
+                <p id="quote-text">Loading...</p>
+            </div>
+            
+            <div class="panel-box notifications-box">
+                <h3>🔔 LIVE UPDATES</h3>
+                <div id="live-notifications">
+                    <!-- Notifications appear here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Game Area -->
+        <div class="game-section">
+            <div class="game-wrapper">
+                <canvas id="gameCanvas" width="640" height="440"></canvas>
+            </div>
+        </div>
+
+        <!-- Right Panel: Score & Leaderboard -->
+        <div class="side-panel right-panel">
+            <div class="panel-box score-card">
+                <div class="level-badge">LEVEL <span id="level">1</span></div>
+                <h3>SCORE</h3>
+                <div id="score" class="score-value">0</div>
+            </div>
+
+            <div class="panel-box leaderboard">
+                <h3>🏆 TOP PLAYERS</h3>
+                <ul id="user-list">
+                    <!-- Populated by JS -->
+                </ul>
+            </div>
+
+            <div class="panel-box options">
+                <h3>PROFILE</h3>
+                <div class="input-group">
+                    <div class="input-with-rank">
+                        <input type="text" id="player-name" placeholder="Enter Alias...">
+                        <span id="player-rank" class="rank-badge hidden"></span>
+                    </div>
+                </div>
+                <button id="start-btn" class="action-btn">START GAME</button>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
